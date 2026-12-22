@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HowToVid</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#121016">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="HowToVid">
+<meta property="og:description" content="I video social della tua attività, montati per te">
+<meta property="og:image" content="logo.png">
+<style>
+  :root { color-scheme: dark; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #ece8f2;
+    background: radial-gradient(700px 420px at 50% 0%, rgba(177,63,203,.25), transparent 70%), #121016; }
+  main { text-align: center; padding: 32px; max-width: 420px; }
+  img { width: 88px; height: 88px; filter: drop-shadow(0 10px 30px rgba(177,63,203,.5)); }
+  h1 { font-size: 2.2rem; margin: 14px 0 6px; letter-spacing: -.02em; }
+  h1 b { color: #dd9cef; }
+  p { color: #a39bb1; line-height: 1.5; margin: 0 0 18px; }
+  .pall { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b13fcb; margin-right: 8px;
+    animation: p 1s infinite alternate; }
+  @keyframes p { to { opacity: .2; } }
+  a.btn { display: inline-block; background: #b13fcb; color: #fff; text-decoration: none; font-weight: 600;
+    padding: 12px 22px; border-radius: 12px; box-shadow: 0 6px 18px rgba(177,63,203,.3); }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.svg" alt="">
+  <h1>HowTo<b>Vid</b></h1>
+  <p id="msg"><span class="pall"></span>Sto aprendo l'app…</p>
+  <a id="vai" class="btn" href="#" hidden>Apri HowToVid</a>
+</main>
+<script>
+const msg = document.getElementById("msg"), vai = document.getElementById("vai");
+const codice = new URLSearchParams(location.search).get("codice");
+function spenta() {
+  msg.textContent = "L'app in questo momento è spenta. Riprova più tardi, o chiedi a chi ti ha mandato il link di accenderla.";
+}
+// link.json letto dall'API di GitHub: si aggiorna subito, senza aspettare la pubblicazione della pagina
+fetch("https://api.github.com/repos/andreabergonzoni/howtovid/contents/link.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))))))
+  .catch(() => fetch("link.json?" + Date.now()).then(r => r.json()))
+  .then(d => {
+    if (!d || !d.acceso || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(d.url || "")) return spenta();
+    const dest = d.url + (codice ? "/entra?codice=" + encodeURIComponent(codice) : "/");
+    vai.href = dest; vai.hidden = false;
+    location.replace(dest);
+  })
+  .catch(spenta);
+</script>
+</body>
+</html>
