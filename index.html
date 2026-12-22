@@ -36,21 +36,36 @@
 <script>
 const msg = document.getElementById("msg"), vai = document.getElementById("vai");
 const codice = new URLSearchParams(location.search).get("codice");
+const API = "https://api.github.com/repos/andreabergonzoni/howtovid/contents/link.json";
 function spenta() {
   msg.textContent = "L'app in questo momento è spenta. Riprova più tardi, o chiedi a chi ti ha mandato il link di accenderla.";
 }
-// link.json letto dall'API di GitHub: si aggiorna subito, senza aspettare la pubblicazione della pagina
-fetch("https://api.github.com/repos/andreabergonzoni/howtovid/contents/link.json", { cache: "no-store" })
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(j => JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))))))
-  .catch(() => fetch("link.json?" + Date.now()).then(r => r.json()))
-  .then(d => {
-    if (!d || !d.acceso || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(d.url || "")) return spenta();
+function leggiLink() {  // dall'API di GitHub (aggiornata subito); se non va, dal file della pagina
+  return fetch(API + "?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))))))
+    .catch(() => fetch("link.json?" + Date.now(), { cache: "no-store" }).then(r => r.json()));
+}
+function risponde(url) {  // l'app accesa risponde con il permesso per questa pagina; un link morto no
+  const c = new AbortController(); setTimeout(() => c.abort(), 8000);
+  return fetch(url + "/api/vivo", { signal: c.signal, cache: "no-store" }).then(r => r.ok).catch(() => false);
+}
+async function prova(tentativo) {
+  let d = null;
+  try { d = await leggiLink(); } catch (e) {}
+  const ok = d && d.acceso && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(d.url || "") && await risponde(d.url);
+  if (ok) {
     const dest = d.url + (codice ? "/entra?codice=" + encodeURIComponent(codice) : "/");
     vai.href = dest; vai.hidden = false;
-    location.replace(dest);
-  })
-  .catch(spenta);
+    return location.replace(dest);
+  }
+  if (tentativo < 6) {  // l'app potrebbe essersi appena accesa: GitHub aggiorna entro un minuto
+    if (tentativo === 1) msg.innerHTML = '<span class="pall"></span>Cerco l\'app… (può volerci fino a un minuto)';
+    return setTimeout(() => prova(tentativo + 1), 10000);
+  }
+  spenta();
+}
+prova(0);
 </script>
 </body>
 </html>
