@@ -22,6 +22,7 @@
   .pall { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b13fcb; margin-right: 8px;
     animation: p 1s infinite alternate; }
   @keyframes p { to { opacity: .2; } }
+  [hidden] { display: none !important; }
   a.btn { display: inline-block; background: #b13fcb; color: #fff; text-decoration: none; font-weight: 600;
     padding: 12px 22px; border-radius: 12px; box-shadow: 0 6px 18px rgba(177,63,203,.3); }
 </style>
@@ -47,7 +48,7 @@ function leggiLink() {  // dall'API di GitHub (aggiornata subito); se non va, da
     .catch(() => fetch("link.json?" + Date.now(), { cache: "no-store" }).then(r => r.json()));
 }
 function risponde(url) {  // l'app accesa risponde con il permesso per questa pagina; un link morto no
-  const c = new AbortController(); setTimeout(() => c.abort(), 8000);
+  const c = new AbortController(); setTimeout(() => c.abort(), 5000);
   return fetch(url + "/api/vivo", { signal: c.signal, cache: "no-store" }).then(r => r.ok).catch(() => false);
 }
 async function prova(tentativo) {
