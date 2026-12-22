@@ -60,8 +60,8 @@ async function prova(tentativo) {
     vai.href = dest; vai.hidden = false;
     return location.replace(dest);
   }
-  if (tentativo < 6) {  // l'app potrebbe essersi appena accesa: GitHub aggiorna entro un minuto
-    if (tentativo === 1) msg.innerHTML = '<span class="pall"></span>Cerco l\'app… (può volerci fino a un minuto)';
+  if (tentativo < 18) {  // l'app potrebbe essersi appena accesa: GitHub aggiorna entro un minuto
+    if (tentativo === 1) msg.innerHTML = '<span class="pall"></span>Cerco l\'app… (se l'app si è appena accesa può volerci un paio di minuti)';
     return setTimeout(() => prova(tentativo + 1), 10000);
   }
   spenta();
